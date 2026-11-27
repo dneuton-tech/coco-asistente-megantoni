@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#263b32">
+<title>COCO | Asistente virtual de Megantoni</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;background:#f3f5f2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px}
+main{width:min(760px,100%);background:white;border:1px solid #dce3dc;border-radius:24px;overflow:hidden;box-shadow:0 16px 50px #19352718}
+header{background:#263b32;color:white;padding:26px;display:flex;gap:18px;align-items:center}
+.mascot{width:94px;height:94px;border-radius:24px;background:#e7c17d;display:grid;place-items:center;font-size:58px;flex:none}
+h1{font-size:clamp(26px,5vw,38px);margin:0 0 5px}header p{margin:0;color:#dce9df}
+section{padding:24px}.notice{background:#fff8e8;border:1px solid #f0dfb6;padding:13px 15px;border-radius:12px;color:#6d5424;font-size:14px}
+#messages{height:310px;overflow:auto;border:1px solid #e5e9e5;border-radius:14px;padding:14px;margin:18px 0;background:#fafcf9}
+.msg{max-width:88%;padding:11px 14px;border-radius:14px;margin:8px 0;white-space:pre-wrap;line-height:1.45}
+.bot{background:#edf3ee}.user{background:#263b32;color:white;margin-left:auto}
+form{display:flex;gap:8px}input{min-width:0;flex:1;padding:14px;border:1px solid #cbd5ce;border-radius:12px;font:inherit}
+button{border:0;border-radius:12px;padding:12px 16px;background:#263b32;color:white;font:inherit;cursor:pointer}
+button.secondary{background:#e8eee9;color:#263b32}button:disabled{opacity:.5;cursor:not-allowed}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.small{font-size:12px;color:#68756c;margin-top:16px}
+@media(max-width:520px){header{padding:20px}.mascot{width:70px;height:70px;font-size:42px}section{padding:16px}#messages{height:48vh}form button{padding:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="mascot" aria-hidden="true">🐊</div><div><h1>¡Hola, soy COCO!</h1><p>Asistente virtual de proyectos de Megantoni</p></div></header>
+<section>
+<div class="notice"><strong>Versión inicial:</strong> la interfaz está publicada en preparación. La conexión segura con la base de datos institucional y el motor de inteligencia artificial todavía está pendiente.</div>
+<div id="messages" aria-live="polite"><div class="msg bot">¡Hola! Soy COCO. Pronto podré responder consultas sobre los proyectos de inversión de la Municipalidad Distrital de Megantoni.</div></div>
+<form id="chat"><input id="question" autocomplete="off" placeholder="Escribe tu pregunta..." aria-label="Escribe tu pregunta"><button type="submit">Enviar</button></form>
+<div class="controls"><button class="secondary" id="speak" type="button">🎙️ Hablar</button><button class="secondary" id="stop" type="button">■ Detener voz</button></div>
+<p class="small">La función de voz depende de la compatibilidad y los permisos del navegador. No ingreses datos personales ni información reservada.</p>
+</section>
+</main>
+<script>
+const form=document.querySelector('#chat'),input=document.querySelector('#question'),messages=document.querySelector('#messages');
+function add(text,who='bot'){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
+form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;add(q,'user');input.value='';add('La conexión con el motor de inteligencia artificial aún está pendiente. Esta versión solo presenta la interfaz; no consulta todavía el Excel institucional.','bot')});
+document.querySelector('#stop').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};
+document.querySelector('#speak').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('Tu navegador no ofrece reconocimiento de voz. Prueba con Chrome o Edge.');return}const rec=new SR();rec.lang='es-PE';rec.onresult=e=>{input.value=e.results[0][0].transcript;form.requestSubmit()};rec.onerror=()=>add('No se pudo reconocer la voz. Revisa los permisos del micrófono.');rec.start()};
+</script>
+</body></html>
