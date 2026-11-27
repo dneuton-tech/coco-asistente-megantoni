@@ -8,37 +8,114 @@
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;background:#f3f5f2}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px}
-main{width:min(760px,100%);background:white;border:1px solid #dce3dc;border-radius:24px;overflow:hidden;box-shadow:0 16px 50px #19352718}
-header{background:#263b32;color:white;padding:26px;display:flex;gap:18px;align-items:center}
+main{width:min(820px,100%);background:#fff;border:1px solid #dce3dc;border-radius:24px;overflow:hidden;box-shadow:0 16px 50px #19352718}
+header{background:#263b32;color:#fff;padding:26px;display:flex;gap:18px;align-items:center}
 .mascot{width:94px;height:94px;border-radius:24px;background:#e7c17d;display:grid;place-items:center;font-size:58px;flex:none}
 h1{font-size:clamp(26px,5vw,38px);margin:0 0 5px}header p{margin:0;color:#dce9df}
-section{padding:24px}.notice{background:#fff8e8;border:1px solid #f0dfb6;padding:13px 15px;border-radius:12px;color:#6d5424;font-size:14px}
+section{padding:24px}.notice{background:#edf5ee;border:1px solid #d5e5d7;padding:13px 15px;border-radius:12px;color:#31533a;font-size:14px}
 #messages{height:310px;overflow:auto;border:1px solid #e5e9e5;border-radius:14px;padding:14px;margin:18px 0;background:#fafcf9}
-.msg{max-width:88%;padding:11px 14px;border-radius:14px;margin:8px 0;white-space:pre-wrap;line-height:1.45}
-.bot{background:#edf3ee}.user{background:#263b32;color:white;margin-left:auto}
+.msg{max-width:92%;padding:11px 14px;border-radius:14px;margin:8px 0;white-space:pre-wrap;line-height:1.48;overflow-wrap:anywhere}
+.bot{background:#edf3ee}.user{background:#263b32;color:#fff;margin-left:auto}
 form{display:flex;gap:8px}input{min-width:0;flex:1;padding:14px;border:1px solid #cbd5ce;border-radius:12px;font:inherit}
-button{border:0;border-radius:12px;padding:12px 16px;background:#263b32;color:white;font:inherit;cursor:pointer}
+button{border:0;border-radius:12px;padding:12px 16px;background:#263b32;color:#fff;font:inherit;cursor:pointer}
 button.secondary{background:#e8eee9;color:#263b32}button:disabled{opacity:.5;cursor:not-allowed}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.small{font-size:12px;color:#68756c;margin-top:16px}
-@media(max-width:520px){header{padding:20px}.mascot{width:70px;height:70px;font-size:42px}section{padding:16px}#messages{height:48vh}form button{padding:11px}}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.projects{margin-top:20px;border:1px solid #e2e8e2;border-radius:14px;padding:15px;background:#fbfcfb}
+.projects h2{font-size:18px;margin:0 0 8px;color:#263b32}.projects p{font-size:13px;color:#68756c;margin:0 0 12px}
+#projectList{padding-left:28px;margin:12px 0;max-height:360px;overflow:auto}
+#projectList li{padding:7px 4px;border-bottom:1px solid #edf0ed;line-height:1.4}
+.cui{font-size:12px;color:#68756c;white-space:nowrap}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#pageInfo{font-size:13px;color:#59665d}
+.small{font-size:12px;color:#68756c;margin-top:16px}
+@media(max-width:520px){body{padding:10px}header{padding:20px}.mascot{width:70px;height:70px;font-size:42px}section{padding:16px}#messages{height:45vh}form button{padding:11px}}
 </style>
 </head>
 <body>
 <main>
 <header><div class="mascot" aria-hidden="true">🐊</div><div><h1>¡Hola, soy COCO!</h1><p>Asistente virtual de proyectos de Megantoni</p></div></header>
 <section>
-<div class="notice"><strong>Versión inicial:</strong> la interfaz está publicada en preparación. La conexión segura con la base de datos institucional y el motor de inteligencia artificial todavía está pendiente.</div>
-<div id="messages" aria-live="polite"><div class="msg bot">¡Hola! Soy COCO. Pronto podré responder consultas sobre los proyectos de inversión de la Municipalidad Distrital de Megantoni.</div></div>
-<form id="chat"><input id="question" autocomplete="off" placeholder="Escribe tu pregunta..." aria-label="Escribe tu pregunta"><button type="submit">Enviar</button></form>
+<div class="notice"><strong>COCO está conectado</strong> a la base de datos de proyectos de la Municipalidad Distrital de Megantoni. La información se consulta desde el registro institucional disponible.</div>
+<div id="messages" aria-live="polite"><div class="msg bot">¡Hola! Soy COCO. Puedo ayudarte a consultar los proyectos de inversión de la Municipalidad Distrital de Megantoni. Puedes preguntarme por el nombre de un proyecto o su CUI, o consultar el listado completo.</div></div>
+<form id="chat"><input id="question" autocomplete="off" placeholder="Ej.: ¿Cuál es el avance del proyecto con CUI...?" aria-label="Escribe tu pregunta"><button id="send" type="submit">Enviar</button></form>
 <div class="controls"><button class="secondary" id="speak" type="button">🎙️ Hablar</button><button class="secondary" id="stop" type="button">■ Detener voz</button></div>
-<p class="small">La función de voz depende de la compatibilidad y los permisos del navegador. No ingreses datos personales ni información reservada.</p>
+<div class="projects">
+<h2>Listado de proyectos</h2>
+<p>Consulta los 418 proyectos registrados. Se muestran 25 por página.</p>
+<button id="showProjects" type="button">Ver todos los proyectos</button>
+<div id="projectArea" hidden>
+<ol id="projectList"></ol>
+<div class="pager"><button class="secondary" id="prevPage" type="button">← Anterior</button><span id="pageInfo" aria-live="polite"></span><button class="secondary" id="nextPage" type="button">Siguiente →</button></div>
+</div>
+</div>
+<p class="small">La información depende de los registros institucionales disponibles. No ingreses datos personales ni información reservada.</p>
 </section>
 </main>
 <script>
+const API_URL = 'https://script.google.com/a/macros/provraem.com/s/AKfycbyEl9drKa1MweeAYw4EGWk4d4ySRno5CAywtXU9MgEywE8edTFE7ziE9PwpUR1BX8znWg/exec';
 const form=document.querySelector('#chat'),input=document.querySelector('#question'),messages=document.querySelector('#messages');
-function add(text,who='bot'){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
-form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;add(q,'user');input.value='';add('La conexión con el motor de inteligencia artificial aún está pendiente. Esta versión solo presenta la interfaz; no consulta todavía el Excel institucional.','bot')});
+const sendButton=document.querySelector('#send');
+const projectArea=document.querySelector('#projectArea'),projectList=document.querySelector('#projectList');
+const pageInfo=document.querySelector('#pageInfo'),prevPage=document.querySelector('#prevPage'),nextPage=document.querySelector('#nextPage');
+let currentPage=1,totalPages=1,requestCounter=0;
+function add(text,who='bot'){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el}
+function jsonp(params){
+ return new Promise((resolve,reject)=>{
+  const callback='cocoJsonp'+Date.now()+'_'+(++requestCounter);
+  const script=document.createElement('script');
+  const timeout=setTimeout(()=>finish(new Error('La consulta tardó demasiado. Inténtalo nuevamente.')),25000);
+  function cleanup(){clearTimeout(timeout);delete window[callback];script.remove()}
+  function finish(error,data){cleanup();error?reject(error):resolve(data)}
+  window[callback]=data=>finish(null,data);
+  script.onerror=()=>finish(new Error('No se pudo conectar con el servicio de COCO. Verifica la conexión e inténtalo nuevamente.'));
+  const query=new URLSearchParams({...params,callback});
+  script.src=API_URL+'?'+query.toString();
+  document.body.appendChild(script);
+ });
+}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const q=input.value.trim();if(!q)return;
+ add(q,'user');input.value='';sendButton.disabled=true;
+ const pending=add('Estoy consultando la base de datos institucional…');
+ try{
+  const data=await jsonp({q});
+  pending.remove();
+  if(data && data.ok===false)add(data.error||data.respuesta||'No fue posible completar la consulta.');
+  else add(data.respuesta||data.mensaje||'El servicio respondió, pero no se recibió una respuesta legible.');
+ }catch(err){pending.textContent=err.message}
+ finally{sendButton.disabled=false;input.focus()}
+});
+async function loadProjects(page){
+ page=Math.max(1,Math.min(page,totalPages||1));
+ projectList.innerHTML='<li>Cargando proyectos…</li>';
+ prevPage.disabled=true;nextPage.disabled=true;
+ try{
+  const data=await jsonp({accion:'listar',pagina:String(page),porPagina:'25'});
+  if(!data||data.ok!==true)throw new Error(data?.error||'No se pudo leer el listado.');
+  currentPage=data.pagina;totalPages=data.totalPaginas;
+  projectList.innerHTML='';
+  data.proyectos.forEach(p=>{
+   const li=document.createElement('li');
+   const name=document.createElement('span');name.textContent=p.nombre+' ';
+   const cui=document.createElement('span');cui.className='cui';cui.textContent='(CUI: '+p.cui+')';
+   li.append(name,cui);projectList.appendChild(li);
+  });
+  pageInfo.textContent='Página '+currentPage+' de '+totalPages+' · '+data.total+' proyectos';
+  prevPage.disabled=currentPage<=1;nextPage.disabled=currentPage>=totalPages;
+ }catch(err){projectList.innerHTML='';const li=document.createElement('li');li.textContent=err.message;projectList.appendChild(li);pageInfo.textContent='';}
+}
+document.querySelector('#showProjects').addEventListener('click',()=>{
+ projectArea.hidden=false;document.querySelector('#showProjects').disabled=true;loadProjects(1);
+});
+prevPage.addEventListener('click',()=>loadProjects(currentPage-1));
+nextPage.addEventListener('click',()=>loadProjects(currentPage+1));
 document.querySelector('#stop').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};
-document.querySelector('#speak').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){add('Tu navegador no ofrece reconocimiento de voz. Prueba con Chrome o Edge.');return}const rec=new SR();rec.lang='es-PE';rec.onresult=e=>{input.value=e.results[0][0].transcript;form.requestSubmit()};rec.onerror=()=>add('No se pudo reconocer la voz. Revisa los permisos del micrófono.');rec.start()};
+document.querySelector('#speak').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){add('Tu navegador no ofrece reconocimiento de voz. Prueba con Chrome o Edge.');return}
+ const rec=new SR();rec.lang='es-PE';rec.onresult=e=>{input.value=e.results[0][0].transcript;form.requestSubmit()};
+ rec.onerror=()=>add('No se pudo reconocer la voz. Revisa los permisos del micrófono.');rec.start();
+};
 </script>
-</body></html>
+</body>
+</html>
